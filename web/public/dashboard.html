@@ -3,452 +3,283 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Virtual Pendrive</title>
+<title>Dashboard - Virtual Pendrive</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="manifest" href="/site.webmanifest">
+<script src="/js/shared.js?v=3"></script>
 <style>
 html { --sidebar-w: 240px; }
-html.dark {
-  --color-canvas: #0d1117;
-  --color-surface-card: #151922;
-  --color-surface-soft: #1c2130;
-  --color-surface-dark: #0a0d14;
-  --color-ink: #e8eaed;
-  --color-body: #c9cdd3;
-  --color-muted: #9aa0a8;
-  --color-muted-soft: #7a8088;
-  --color-primary:  #6B8FC4;
-  --color-primary-active:  #5A7DB0;
-  --color-on-primary: #ffffff;
-  --color-hairline: #2b2f3b;
-  --color-on-dark: #e8eaed;
-  --color-on-dark-soft: #9aa0a8;
-  --color-primary-disabled: var(--color-hairline);
-  --color-hairline-soft: #222736;
-}
+#sidebar { width: var(--sidebar-w); min-width: 200px; max-width: 400px; }
+#resizeHandle { position: absolute; right: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 10; }
+#resizeHandle:hover, #resizeHandle.active { background: var(--color-primary); opacity: 0.25; }
 
-body { margin:0; font-family:Inter,sans-serif; background:var(--color-canvas); color:var(--color-ink); animation:fadeIn .3s ease; }
-#app { display:flex; min-height:100vh; }
-#sidebar { width:var(--sidebar-w); min-width:200px; max-width:400px; background:var(--color-surface-card); border-right:1px solid var(--color-hairline); display:flex; flex-direction:column; flex-shrink:0; position:relative; }
-#resizeHandle { position:absolute; right:-3px; top:0; bottom:0; width:6px; cursor:col-resize; z-index:10; }
-#resizeHandle:hover,#resizeHandle.active { background:var(--color-primary); opacity:0.3; }
-#main { flex:1; display:flex; flex-direction:column; min-width:0; }
-#topbar { height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; background:var(--color-surface-card); border-bottom:1px solid var(--color-hairline); flex-shrink:0; }
-#breadcrumb { display:flex; align-items:center; gap:2px; flex:1; min-width:0; overflow:hidden; }
-#breadcrumb .seg { font-size:20px; font-weight:500; cursor:pointer; white-space:nowrap; }
-#breadcrumb .seg:hover:not(.active) { color:var(--color-primary); }
-#breadcrumb .seg.active { cursor:default; }
-.sep { font-size:18px; color:var(--color-muted-soft); margin:0 2px; user-select:none; display:inline-block; transition:transform .15s; }
-#breadcrumb:hover .sep { transform:rotate(10deg); }
-#sidebarBrand { display:flex; align-items:center; gap:8px; padding:16px; font-size:15px; font-weight:600; color:var(--color-primary); border-bottom:1px solid var(--color-hairline); }
+#dotMenu { position: fixed; z-index: 100; min-width: 180px; }
+.dot-item { padding: 8px 14px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--color-ink); }
+.dot-item svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--color-muted); }
+.dot-item:hover { background: var(--color-surface-soft); }
+.dot-item.danger { color: var(--color-error); }
+.dot-item.danger svg { color: var(--color-error); }
+.dot-divider { height: 1px; background: var(--color-hairline); margin: 4px 0; }
 
-#navItems { padding:8px 12px; flex:1; }
-.navItem { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; color:var(--color-muted); cursor:default; }
-.navItem.active { background:var(--color-surface-soft); color:var(--color-primary); }
-#sidebarBottom { padding:12px 16px; border-top:1px solid var(--color-hairline); }
-#sidebarStorageBar { height:4px; background:var(--color-hairline); border-radius:2px; overflow:hidden; margin-bottom:4px; }
-#sidebarStorageFill { height:100%; background:var(--color-primary); border-radius:2px; transition:width .6s ease; }
-#sidebarStorageText { font-size:11px; color:var(--color-muted-soft); }
-#sidebarDarkToggle { display:flex; align-items:center; gap:8px; padding:8px 0; font-size:13px; color:var(--color-muted); cursor:pointer; }
-#sidebarDarkToggle:hover { color:var(--color-ink); }
-#topbarRight { display:flex; align-items:center; gap:8px; }
-#viewToggle { display:flex; border:1px solid var(--color-hairline); border-radius:6px; overflow:hidden; }
-#viewToggle button { padding:6px 8px; border:none; background:transparent; cursor:pointer; color:var(--color-muted-soft); display:flex; align-items:center; }
-#viewToggle button.active { background:var(--color-surface-soft); color:var(--color-primary); }
-#avatarBtn { width:32px; height:32px; border-radius:50%; background:var(--color-primary); color:var(--color-on-primary); border:none; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-#content { flex:1; padding:20px 28px; overflow-y:auto; }
-#contentHeader { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
-#fileCount { font-size:13px; color:var(--color-muted); margin:0; }
-#codeDisplay { background:var(--color-surface-card); border:1px solid var(--color-hairline); border-radius:10px; padding:16px; margin-bottom:20px; display:none; }
-#codeDisplay.show { display:block; }
-#codeDisplay .t { font-size:13px; font-weight:600; margin:0 0 2px; }
-#codeDisplay .s { font-size:12px; color:var(--color-muted); margin:0 0 12px; }
-#codeRow { display:flex; gap:8px; align-items:center; }
-#codeValue { font-family:JetBrains Mono,monospace; background:var(--color-surface-dark); color:var(--color-on-dark); padding:8px 16px; border-radius:6px; font-size:20px; font-weight:700; letter-spacing:.3em; }
-#copyBtn { padding:8px 16px; background:var(--color-primary); color:var(--color-on-primary); border:none; border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; }
-#codeLinkRow { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--color-hairline); }
-#codeLinkRow span { font-size:12px; color:var(--color-muted); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#codeLinkRow a { color:var(--color-primary); font-weight:500; }
-#codeLinkRow button { padding:6px 12px; background:transparent; color:var(--color-primary); border:1px solid var(--color-hairline); border-radius:6px; font-size:12px; font-weight:500; cursor:pointer; flex-shrink:0; }
-#codeLinkRow button:hover { background:var(--color-surface-soft); }
-#codeDisplay:not(.show) { display:none; }
-.hidden { display:none !important; }
-#codeDisplay.show { display:block !important; }
-/* File list — single-line: badge → name → size → menu */
-.file-row { display:flex; align-items:center; padding:0 16px; height:44px; border-radius:8px; cursor:default; gap:12px; transition:background .15s; }
-.file-row:hover { background:var(--color-surface-soft); }
-.file-row.isFolder { height:56px; cursor:pointer; background:color-mix(in srgb, var(--color-primary) 2%, transparent); }
-.file-row.isFolder:hover { background:color-mix(in srgb, var(--color-primary) 5%, transparent); }
-.file-icon-circle { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.file-row.isFolder .file-icon-circle { background:color-mix(in srgb, var(--color-primary) 10%, transparent); }
-.file-icon-circle svg { width:18px; height:18px; fill:var(--color-primary); stroke:none; }
-.file-type-badge { font-size:12px; font-weight:700; padding:4px 10px; border-radius:5px; text-transform:uppercase; letter-spacing:0.5px; flex-shrink:0; min-width:48px; text-align:center; }
-.file-name { font-size:15px; font-weight:500; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.file-size { font-size:14px; color:var(--color-muted); flex-shrink:0; margin-right:4px; }
-.file-chevron { width:20px; height:20px; flex-shrink:0; color:var(--color-muted-soft); display:flex; align-items:center; justify-content:center; transition:transform .15s; }
-.file-row.isFolder:hover .file-chevron { transform:translateX(3px); }
-.file-menu { width:32px; height:32px; border:none; background:transparent; border-radius:6px; cursor:pointer; color:var(--color-muted-soft); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .15s,color .15s; }
-.file-menu:hover { background:var(--color-surface-soft); color:var(--color-ink); }
-/* Grid */
-#grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
-#grid > * { animation:fadeSlideUp .35s ease backwards; }
-#grid > *:nth-child(1) { animation-delay:0s; }
-#grid > *:nth-child(2) { animation-delay:.04s; }
-#grid > *:nth-child(3) { animation-delay:.08s; }
-#grid > *:nth-child(4) { animation-delay:.12s; }
-#grid > *:nth-child(5) { animation-delay:.16s; }
-#grid > *:nth-child(6) { animation-delay:.2s; }
-.grid-card { background:var(--color-surface-card); border:1px solid var(--color-hairline); border-radius:10px; padding:18px 12px 12px; cursor:pointer; position:relative; overflow:hidden; transition:transform .2s,box-shadow .2s; }
-.grid-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:var(--accent-color,var(--color-hairline)); transition:background .2s; }
-.grid-card:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(20,20,19,.06); }
-.grid-card-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; transition:transform .2s; }
-.grid-card:hover .grid-card-icon { transform:scale(1.08); }
-.grid-card-icon svg { width:28px; height:28px; }
-.grid-card-badge { font-size:12px; font-weight:700; padding:8px 12px; border-radius:6px; text-transform:uppercase; letter-spacing:0.5px; text-align:center; margin:0 auto 12px; width:fit-content; min-width:56px; }
-.grid-card-name { font-size:12px; font-weight:600; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.grid-card-size { font-size:11px; color:var(--color-muted); text-align:center; margin-top:2px; }
-.grid-card-menu { position:absolute; bottom:8px; right:8px; width:28px; height:28px; border:none; background:transparent; border-radius:6px; cursor:pointer; color:var(--color-muted-soft); display:flex; align-items:center; justify-content:center; transition:background .15s; }
-.grid-card-menu:hover { background:var(--color-surface-soft); }
-/* Dot menu */
-#dotMenu { position:fixed; background:var(--color-surface-card); border:1px solid var(--color-hairline); border-radius:12px; padding:6px 0; min-width:180px; z-index:100; box-shadow:0 8px 24px rgba(0,0,0,.14); }
-#dotMenu.hidden { display:none; }
-.dot-item { padding:9px 14px; font-size:13px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:10px; }
-.dot-item svg { width:15px; height:15px; flex-shrink:0; }
-.dot-item:hover { background:var(--color-surface-soft); }
-.dot-item.danger { color:var(--color-error); }
-.dot-item.danger svg { color:var(--color-error); }
-.dot-divider { height:1px; background:var(--color-hairline); margin:4px 0; }
-/* Info panel */
-#panelOverlay { position:fixed; inset:0; background:rgba(0,0,0,.3); z-index:200; display:none; }
-#panelOverlay.show { display:block; }
-#previewOverlay { position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:400; display:none; align-items:center; justify-content:center; }
-#previewOverlay.show { display:flex; }
-#previewBox { position:relative; max-width:90vw; max-height:90vh; background:var(--color-surface-card); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
-#previewClose { position:absolute; top:12px; right:12px; width:36px; height:36px; border:none; background:rgba(0,0,0,.4); border-radius:50%; cursor:pointer; color:#fff; display:flex; align-items:center; justify-content:center; z-index:1; }
-#previewClose:hover { background:rgba(0,0,0,.6); }
-#previewContent { display:flex; align-items:center; justify-content:center; flex:1; overflow:auto; }
-#previewContent img { max-width:100%; max-height:85vh; object-fit:contain; }
-#previewContent video { max-width:100%; max-height:85vh; }
-#previewContent audio { width:80vw; max-width:500px; }
-#previewContent embed { width:90vw; height:85vh; border:none; }
-#previewContent pre { padding:24px; font-size:13px; overflow:auto; max-height:85vh; max-width:90vw; white-space:pre-wrap; word-break:break-all; }
-#previewFallback { padding:48px; text-align:center; color:var(--color-muted); }
-#infoPanel { position:fixed; right:0; top:0; bottom:0; width:360px; max-width:90vw; background:var(--color-surface-card); border-left:1px solid var(--color-hairline); z-index:201; transform:translateX(100%); transition:transform .2s; display:flex; flex-direction:column; }
-#infoPanel.open { transform:translateX(0); }
-#panelHeader { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--color-hairline); }
-#panelHeader h3 { font-size:15px; font-weight:600; margin:0; }
-#panelClose { width:32px; height:32px; border:none; background:transparent; border-radius:6px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--color-muted); }
-#panelClose:hover { background:var(--color-surface-soft); }
-#panelBody { padding:24px 20px; flex:1; overflow-y:auto; }
-#panelIconWrap { width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
-#panelIconWrap svg { width:30px; height:30px; }
-#panelName { font-size:16px; font-weight:600; margin:0 0 16px; word-break:break-word; }
-.panel-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--color-hairline); font-size:13px; }
-.panel-row .l { color:var(--color-muted); }
-.panel-row .v { font-weight:500; text-align:right; max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#panelActions { display:flex; flex-direction:column; gap:6px; margin-top:20px; }
-#panelActions button { padding:10px 16px; border:1px solid var(--color-hairline); border-radius:8px; background:transparent; font-size:13px; font-weight:500; cursor:pointer; text-align:left; display:flex; align-items:center; gap:10px; color:var(--color-ink); }
-#panelActions button:hover { background:var(--color-surface-soft); }
-#panelActions button.danger { color:var(--color-error); }
-/* Empty */
-.empty-state { text-align:center; padding:48px 24px; color:var(--color-muted-soft); }
-.empty-state svg { margin:0 auto 12px; }
-.empty-state p { margin:4px 0; font-size:14px; }
-.empty-state .p2 { font-size:13px; color:var(--color-muted); }
-/* Mobile */
-@media(max-width:768px) {
-  #sidebar { position:fixed; left:-100%; top:0; bottom:0; z-index:300; transition:left .2s; width:min(85vw,300px) !important; }
-  #sidebar.open { left:0; }
-  #sidebarOverlay { position:fixed; inset:0; background:rgba(0,0,0,.3); z-index:299; display:none; }
-  #sidebarOverlay.show { display:block; }
-  #topbar { padding:0 12px; }
-  #hamburger { display:flex; }
-  #content { padding:12px; }
-  #grid { grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); }
-  .file-folder { display:none; }
-  #breadcrumb .seg { font-size:15px; }
-  .sep { font-size:13px; }
-  #contentHeader { flex-wrap:wrap; gap:8px; }
-  #searchInput { width:100% !important; margin-left:0 !important; order:3; }
-  #filePanel { padding:4px; }
-  .file-row { padding:0 10px; height:48px; }
-  .file-menu, .grid-card-menu { width:40px; height:40px; }
-  .ambient-blob-1 { width:240px; height:240px; top:-80px; left:-80px; }
-  .ambient-blob-2 { width:240px; height:240px; bottom:-80px; right:-80px; }
+#infoPanel { position: fixed; right: 0; top: 0; bottom: 0; width: 360px; max-width: 90vw; z-index: 201; transform: translateX(100%); transition: transform .2s ease; }
+#infoPanel.open { transform: translateX(0); }
+
+.file-row.selected { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface-card)); }
+.grid-card.selected { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface-card)); }
+
+@media (max-width: 768px) {
+  #sidebar { position: fixed; left: -100%; top: 0; bottom: 0; z-index: 300; transition: left .2s ease; width: min(85vw, 280px) !important; }
+  #sidebar.open { left: 0; }
 }
-@media(max-width:400px) {
-  .file-size { display:none; }
-  #genCodeBtn { padding:0 12px; }
-}
-#hamburger { display:none; width:32px; height:32px; border:none; background:transparent; cursor:pointer; align-items:center; justify-content:center; color:var(--color-muted); margin-right:4px; }
-#hamburger:hover { color:var(--color-ink); }
-#searchInput:focus { border-color:var(--color-primary); }
-#searchInput::placeholder { color:var(--color-muted-soft); }
-#genCodeBtn { margin-left:12px; height:32px; padding:0 14px; border:none; border-radius:20px; background:var(--color-primary); color:var(--color-on-primary); font-size:13px; font-weight:500; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; flex-shrink:0; }
-#genCodeBtn:hover { background:var(--color-primary-active); }
-#uploadProgress { background:var(--color-hairline); border-radius:2px; overflow:hidden; margin-bottom:16px; padding:8px; }
-#uploadStatus { font-size:13px; color:var(--color-muted); margin-bottom:4px; }
-#uploadProgressFill { height:4px; background:var(--color-primary); border-radius:2px; transition:width .15s; }
-#sidebarPlan { display:flex; align-items:center; gap:8px; padding:4px 0; font-size:12px; color:var(--color-muted); }
-#planBadge { font-size:11px; padding:2px 8px; border-radius:4px; background:var(--color-hairline); color:var(--color-body); }
-#planBadge.premium { background:var(--color-primary); color:var(--color-on-primary); }
-#upgradeLink { cursor:pointer; color:var(--color-primary); font-weight:500; }
-#upgradeLink:hover { text-decoration:underline; }
-#subscribeModal { display:none; position:fixed; inset:0; z-index:2000; justify-content:center; align-items:center; }
-#subscribeModal.show { display:flex; }
-#subscribeOverlay { position:absolute; inset:0; background:rgba(0,0,0,.4); }
-#subscribeCard { position:relative; background:var(--color-surface-card); border-radius:12px; padding:24px; max-width:400px; width:90%; z-index:1; }
-#subscribeCard h2 { margin:0 0 4px; font-size:20px; font-weight:600; color:var(--color-ink); }
-#subscribeCard .p { font-size:13px; color:var(--color-muted); margin:0 0 16px; line-height:1.4; }
-#subscribeCard label { display:block; font-size:13px; color:var(--color-body); margin-bottom:4px; }
-#subscribeCard input { width:100%; padding:10px 12px; border:1px solid var(--color-hairline); border-radius:8px; background:var(--color-surface-soft); color:var(--color-ink); font-size:14px; margin-bottom:12px; box-sizing:border-box; outline:none; }
-#subscribeCard input:focus { border-color:var(--color-primary); }
-.file-row.selected { background:color-mix(in srgb, var(--color-primary) 6%, transparent); box-shadow:inset 3px 0 0 var(--color-primary); }
-.grid-card.selected { border-color:var(--color-primary); border-width:2px; background:color-mix(in srgb, var(--color-primary) 5%, transparent); }
-.bulk-bar { display:flex; align-items:center; gap:10px; padding:8px 16px; background:var(--color-surface-card); border-bottom:1px solid var(--color-hairline); flex-shrink:0; }
-.bulk-bar .count { font-size:13px; color:var(--color-muted); font-weight:500; }
-.bulk-bar button { padding:6px 12px; border:1px solid var(--color-hairline); border-radius:6px; background:transparent; font-size:12px; font-weight:500; cursor:pointer; color:var(--color-ink); }
-.bulk-bar button:hover { background:var(--color-surface-soft); }
-.bulk-bar button.danger { color:var(--color-error); border-color:var(--color-error); }
-.bulk-bar button.primary { background:var(--color-primary); color:var(--color-on-primary); border-color:var(--color-primary); }
-.bulk-bar.hidden { display:none; }
-/* --- Style parity with index/login: ambient blobs, glass, soft shadows --- */
-.ambient-blob { position:fixed; z-index:0; border-radius:50%; filter:blur(200px); pointer-events:none; }
-.ambient-blob-1 { top:-140px; left:-140px; width:460px; height:460px; background:rgba(59,92,154,.32); }
-.ambient-blob-2 { bottom:-140px; right:-140px; width:460px; height:460px; background:rgba(129,140,248,.22); }
-html.dark .ambient-blob-1 { background:rgba(107,143,196,.18); }
-html.dark .ambient-blob-2 { background:rgba(129,140,248,.14); }
-#app { position:relative; z-index:1; }
-body { background:linear-gradient(180deg,#eef1f7 0%,var(--color-canvas) 320px); }
-html.dark body { background:linear-gradient(180deg,#10151d 0%,var(--color-canvas) 320px); }
-html.dark .file-row.isFolder { background:color-mix(in srgb, var(--color-primary) 5%, transparent); }
-html.dark .file-row.isFolder:hover { background:color-mix(in srgb, var(--color-primary) 8%, transparent); }
-#sidebar, #topbar { background:color-mix(in srgb,var(--color-surface-card) 75%,transparent); backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%); }
-#topbar { box-shadow:0 1px 6px rgba(20,20,19,.05); }
-#sidebar { box-shadow:1px 0 6px rgba(20,20,19,.05); }
-#filePanel { background:var(--color-surface-card); border:1px solid var(--color-hairline); border-radius:16px; box-shadow:0 2px 12px rgba(20,20,19,.07); padding:8px; }
-html.dark #filePanel { box-shadow:0 2px 16px rgba(0,0,0,.4); }
-#filePanel .file-row, #filePanel .grid-card { border-radius:10px; }
-.file-row { border-radius:10px; }
-.grid-card { border-radius:14px; box-shadow:0 1px 2px rgba(20,20,19,.05); }
-.grid-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(59,92,154,.16); }
-html.dark .grid-card:hover { box-shadow:0 8px 24px rgba(0,0,0,.5); }
-#dotMenu, #avatarMenu { border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.14); }
-#infoPanel { border-radius:12px 0 0 12px; box-shadow:-4px 0 24px rgba(0,0,0,.08); }
-#codeDisplay { border-top:3px solid var(--color-primary); border-radius:12px; overflow:hidden; }
-#searchInput { border-radius:999px; }
-#searchInput:focus { box-shadow:0 0 0 3px color-mix(in srgb,var(--color-primary) 15%,transparent); }
-#viewToggle { border-radius:999px; }
-#viewToggle button { border-radius:999px; }
-#avatarBtn { box-shadow:0 0 0 2px color-mix(in srgb,var(--color-primary) 25%,transparent); }
-#genCodeBtn { box-shadow:0 2px 8px rgba(59,92,154,.35); }
-#genCodeBtn:hover { box-shadow:0 4px 12px rgba(59,92,154,.45); }
-html.dark #genCodeBtn { box-shadow:0 2px 8px rgba(107,143,196,.35); }
-html.dark #genCodeBtn:hover { box-shadow:0 4px 12px rgba(107,143,196,.45); }
-.navItem { border-radius:999px; }
-.navItem:hover { background:var(--color-surface-soft); color:var(--color-ink); }
-#sidebarBrand { border-radius:12px 12px 0 0; }
-/* Sidebar action buttons (index/login CTA style) */
-#navItems { display:flex; flex-direction:column; gap:6px; }
-.sidebar-action { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:500; cursor:pointer; transition:background .15s,box-shadow .15s; }
-.sidebar-action.primary { background:var(--color-primary); color:var(--color-on-primary); box-shadow:0 2px 8px rgba(59,92,154,.35); }
-.sidebar-action.primary:hover { background:var(--color-primary-active); box-shadow:0 4px 12px rgba(59,92,154,.45); }
-.sidebar-action.outline { background:var(--color-surface-card); border:1px solid var(--color-hairline); color:var(--color-ink); }
-.sidebar-action.outline:hover { background:var(--color-surface-soft); }
-/* Prompt modal (styled, replaces browser prompt()) */
-#promptModal { display:none; position:fixed; inset:0; z-index:2100; justify-content:center; align-items:center; }
-#promptModal.show { display:flex; }
-#promptOverlay { position:absolute; inset:0; background:rgba(0,0,0,.4); }
-#promptCard { position:relative; background:var(--color-surface-card); border-radius:14px; max-width:380px; width:90%; overflow:hidden; box-shadow:0 12px 40px rgba(0,0,0,.2); z-index:1; }
-.prompt-strip { height:4px; background:var(--color-primary); }
-#promptCard h2 { margin:16px 20px 0; font-size:18px; font-weight:600; color:var(--color-ink); }
-#promptCard input, #promptCard select { margin:12px 20px 0; width:calc(100% - 40px); padding:10px 12px; border:1px solid var(--color-hairline); border-radius:10px; background:var(--color-surface-soft); color:var(--color-ink); font-size:14px; outline:none; box-sizing:border-box; }
-#promptCard input:focus, #promptCard select:focus { border-color:var(--color-primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--color-primary) 15%,transparent); }
-#promptCard .prompt-btns { display:flex; gap:8px; margin:16px 20px 20px; }
-.prompt-btn { flex:1; padding:10px; border:1px solid var(--color-hairline); border-radius:10px; background:transparent; color:var(--color-body); cursor:pointer; font-size:14px; }
-.prompt-btn:hover { background:var(--color-surface-soft); }
-.prompt-btn.primary { background:var(--color-primary); color:var(--color-on-primary); border-color:var(--color-primary); font-weight:500; }
-.prompt-btn.primary:hover { background:var(--color-primary-active); }
 </style>
 </head>
-<body class="grid-dots">
+<body class="bg-canvas text-body antialiased min-h-screen">
 
-<div class="ambient-blob ambient-blob-1"></div>
-<div class="ambient-blob ambient-blob-2"></div>
-
-<div id="app">
-  <aside id="sidebar">
-    <div id="sidebarBrand">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block"><rect x="7" y="3" width="10" height="16" rx="2" fill="currentColor"/><rect x="9" y="19" width="6" height="3" rx="1" fill="currentColor"/></svg>
+<div id="app" class="flex min-h-screen">
+  <aside id="sidebar" class="bg-surface-card border-r border-hairline flex flex-col shrink-0 relative">
+    <div class="h-14 px-4 border-b border-hairline flex items-center gap-2 text-sm font-semibold text-primary tracking-tight">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="7" y="3" width="10" height="16" rx="2" fill="currentColor"/>
+        <rect x="9" y="19" width="6" height="3" rx="1" fill="currentColor"/>
+      </svg>
       Virtual Pendrive
     </div>
-    <div id="navItems">
-      <div class="sidebar-action primary" id="uploadNav" style="cursor:pointer">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-        Upload File
-      </div>
-      <div class="sidebar-action outline" id="createFolderNav" style="cursor:pointer">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
-        New Folder
-      </div>
-      <div class="navItem" id="adminNav" style="display:none;cursor:pointer" onclick="window.location='/admin.html'">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-        Admin Panel
-      </div>
+
+    <div class="p-3 flex-1 flex flex-col gap-2">
+      <button id="uploadNav" type="button" class="btn-primary w-full justify-start px-3.5">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>
+        </svg>
+        Upload file
+      </button>
+      <button id="createFolderNav" type="button" class="btn-secondary w-full justify-start px-3.5">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+        </svg>
+        New folder
+      </button>
+      <button id="adminNav" type="button" class="btn-ghost w-full justify-start px-3.5 hidden" onclick="window.location='/admin.html'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+        Admin panel
+      </button>
     </div>
-    <div id="sidebarBottom">
-      <div id="sidebarStorageBar"><div id="sidebarStorageFill" style="width:0%"></div></div>
-      <div id="sidebarStorageText">0 B / 1 GB</div>
-      <div id="sidebarPlan">
-        <span id="planBadge">Free</span>
-        <span id="upgradeLink">Upgrade</span>
+
+    <div class="p-4 border-t border-hairline space-y-3">
+      <div>
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-ink">Storage</span>
+          <span id="sidebarStorageText" class="text-muted">0 B / 1 GB</span>
+        </div>
+        <div class="h-1.5 bg-hairline rounded-full overflow-hidden">
+          <div id="sidebarStorageFill" class="h-full bg-primary rounded-full transition-[width] duration-300" style="width:0%"></div>
+        </div>
       </div>
-      <div id="sidebarDarkToggle">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+
+      <div class="flex items-center justify-between text-xs">
+        <span id="planBadge" class="px-2 py-0.5 rounded bg-surface-soft text-body font-medium">Free</span>
+        <button id="upgradeLink" type="button" class="text-primary font-medium hover:underline cursor-pointer">Upgrade</button>
+      </div>
+
+      <button id="sidebarDarkToggle" type="button" class="btn-ghost w-full justify-start px-0 h-8 text-[13px]">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+        </svg>
         <span>Dark mode</span>
-      </div>
+      </button>
     </div>
     <div id="resizeHandle"></div>
   </aside>
-  <div id="sidebarOverlay"></div>
 
-  <div id="main">
-    <header id="topbar">
-      <div style="display:flex;align-items:center;flex:1;min-width:0">
-        <button id="hamburger">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/30 z-[299] hidden"></div>
+
+  <div id="main" class="flex-1 flex flex-col min-w-0">
+    <header id="topbar" class="nav-top gap-3 shrink-0">
+      <div class="flex items-center gap-2 flex-1 min-w-0">
+        <button id="hamburger" type="button" class="btn-icon md:hidden shrink-0" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
         </button>
-        <div id="breadcrumb"></div>
+        <nav id="breadcrumb" aria-label="Folder breadcrumb" class="flex items-center gap-1.5 flex-1 min-w-0 overflow-x-auto text-sm"></nav>
       </div>
-      <div id="topbarRight">
-        <div id="viewToggle">
-          <button id="viewListBtn" class="active" title="List">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="viewToggle" class="flex border border-hairline rounded-lg overflow-hidden bg-surface-card">
+          <button id="viewListBtn" type="button" class="p-1.5 text-primary bg-surface-soft cursor-pointer" title="List view" aria-label="List view">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
           </button>
-          <button id="viewGridBtn" title="Grid">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <button id="viewGridBtn" type="button" class="p-1.5 text-muted hover:text-ink cursor-pointer" title="Grid view" aria-label="Grid view">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            </svg>
           </button>
         </div>
-        <button id="avatarBtn"></button>
+        <button id="avatarBtn" type="button" class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-semibold flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40" aria-label="Account menu"></button>
       </div>
     </header>
 
-    <div id="content">
-      <div id="contentHeader">
-        <p id="fileCount"></p>
-        <button id="genCodeBtn" onclick="shareFolder(window.currentFolderId)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          Generate code
-        </button>
-        <input id="searchInput" type="text" placeholder="Search files..." style="margin-left:auto;height:32px;padding:0 16px;border:1px solid var(--color-hairline);border-radius:999px;background:var(--color-surface-card);color:var(--color-ink);font-size:13px;outline:none;width:200px">
-      </div>
-
-      <div id="uploadProgress" class="hidden"><div id="uploadStatus">Uploading...</div><div id="uploadProgressFill"></div></div>
-
-<div id="bulkBar" class="bulk-bar hidden">
-  <span class="count" id="bulkCount">0 selected</span>
-  <button class="primary" onclick="downloadSelected()">Download ZIP</button>
-  <button class="danger" onclick="deleteSelected()">Delete</button>
-  <button onclick="clearSelection()">Cancel</button>
-</div>
-
-      <div id="codeDisplay">
-        <p class="t">Classroom Access Code</p>
-        <p class="s">Share this code. Expires in 1 hour.</p>
-        <div id="codeRow">
-          <span id="codeValue"></span>
-          <button id="copyBtn">Copy</button>
+    <main id="content" class="flex-1 p-4 sm:p-6 overflow-y-auto">
+      <div class="max-w-5xl mx-auto">
+        <div id="contentHeader" class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <p id="fileCount" class="text-[13px] text-muted"></p>
+            <button id="genCodeBtn" type="button" onclick="shareFolder(window.currentFolderId)" class="btn-primary h-8 px-3.5 text-xs">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+              Generate code
+            </button>
+          </div>
+          <input id="searchInput" type="search" placeholder="Search files..." class="text-input h-8 text-[13px] w-full sm:w-56">
         </div>
-        <div id="codeLinkRow">
-          <span>Open: <a href="https://vdrive-64deb.web.app/access.html" target="_blank" rel="noopener">vdrive-64deb.web.app/access.html</a></span>
-          <button id="copyLinkBtn">Copy link</button>
+
+        <div id="errorBanner" class="error-banner mb-4 hidden items-center justify-between gap-3" role="alert">
+          <span id="errorBannerText"></span>
+          <button type="button" onclick="hideErrorBanner()" class="text-error font-medium text-xs hover:underline shrink-0 cursor-pointer">Dismiss</button>
+        </div>
+
+        <div id="uploadProgress" class="card p-3.5 mb-4 hidden">
+          <div id="uploadStatus" class="text-[13px] text-muted mb-2">Uploading...</div>
+          <div class="h-1.5 bg-hairline rounded-full overflow-hidden">
+            <div id="uploadProgressFill" class="h-full bg-primary rounded-full transition-[width] duration-150" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div id="bulkBar" class="card p-3 mb-4 hidden flex flex-wrap items-center justify-between gap-3">
+          <span id="bulkCount" class="text-[13px] font-medium text-ink">0 selected</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="downloadSelected()" class="btn-primary h-8 px-3 text-xs">Download ZIP</button>
+            <button type="button" onclick="deleteSelected()" class="btn-secondary h-8 px-3 text-xs text-error border-error/40 hover:bg-error/5">Delete</button>
+            <button type="button" onclick="clearSelection()" class="btn-ghost h-8 px-3 text-xs">Cancel</button>
+          </div>
+        </div>
+
+        <div id="codeDisplay" class="card mb-5 hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p class="text-sm font-semibold text-ink">Classroom Access Code</p>
+              <p id="codeSubtitle" class="text-xs text-muted mt-0.5">Share this code. Expires in 1 hour.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span id="codeValue" class="font-mono bg-surface-dark text-on-dark px-4 py-2 rounded-lg text-[20px] font-bold tracking-[0.3em]"></span>
+              <button id="copyBtn" type="button" class="btn-primary h-10 px-4">Copy</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-hairline text-xs">
+            <span class="text-muted truncate">Open: <a href="https://vdrive-64deb.web.app/access.html" target="_blank" rel="noopener" class="text-primary font-medium hover:underline">vdrive-64deb.web.app/access.html</a></span>
+            <button id="copyLinkBtn" type="button" class="btn-secondary h-7 px-2.5 text-xs">Copy link</button>
+          </div>
+        </div>
+
+        <div id="loadingState" class="card text-center text-sm text-muted py-12 hidden">
+          Loading files...
+        </div>
+
+        <div id="fileList" class="space-y-2"></div>
+        <div id="grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 hidden"></div>
+
+        <div id="emptyState" class="card-dashed hidden">
+          <svg id="emptyIcon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="text-muted-soft mx-auto mb-3" aria-hidden="true">
+            <path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+          </svg>
+          <p id="emptyTitle" class="text-base font-medium text-primary">No files yet</p>
+          <p id="emptySub" class="text-sm text-muted mt-1">Upload a file or create a folder using the sidebar.</p>
         </div>
       </div>
-
-      <div id="filePanel">
-      <div id="fileList"></div>
-      <div id="grid" class="hidden"></div>
-
-      <div id="emptyState" class="empty-state hidden">
-        <svg id="emptyIcon" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-muted-soft);margin-bottom:8px"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-        <p id="emptyTitle" style="font-size:15px;font-weight:600;color:var(--color-ink);margin:0">No files yet</p>
-        <p id="emptySub" class="p2" style="margin-top:4px">Upload a file or create a folder using the sidebar.</p>
-      </div>
-      </div><!-- /filePanel -->
-    </div>
+    </main>
   </div>
 </div>
 
-<div id="dotMenu" class="hidden"></div>
+<div id="dotMenu" class="hidden bg-surface-card border border-hairline rounded-xl py-1.5 shadow-[0_4px_12px_rgba(20,20,19,0.08)]"></div>
 
-<div id="panelOverlay"></div>
-<aside id="infoPanel">
-  <div id="panelHeader">
-    <h3>File info</h3>
-    <button id="panelClose">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+<div id="panelOverlay" class="fixed inset-0 bg-black/30 z-[200] hidden"></div>
+<aside id="infoPanel" class="bg-surface-card border-l border-hairline flex flex-col">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-hairline">
+    <h3 class="text-sm font-semibold text-ink">File info</h3>
+    <button id="panelClose" type="button" class="btn-icon" aria-label="Close info panel">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
     </button>
   </div>
-  <div id="panelBody">
-    <div id="panelIconWrap"></div>
-    <p id="panelName"></p>
-    <div id="panelMeta"></div>
-    <div id="panelActions"></div>
+  <div class="p-5 flex-1 overflow-y-auto">
+    <div id="panelIconWrap" class="w-14 h-14 rounded-xl flex items-center justify-center mb-4"></div>
+    <p id="panelName" class="text-base font-semibold text-ink mb-4 break-words"></p>
+    <div id="panelMeta" class="divide-y divide-hairline border-t border-b border-hairline"></div>
+    <div id="panelActions" class="flex flex-col gap-2 mt-5"></div>
   </div>
 </aside>
 
-<div id="previewOverlay" onclick="if(event.target===this)closePreview()">
-  <div id="previewBox">
-    <button id="previewClose" onclick="closePreview()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+<div id="previewOverlay" class="preview-overlay" onclick="if(event.target===this)closePreview()">
+  <div class="preview-box">
+    <button id="previewClose" type="button" class="preview-close" onclick="closePreview()" aria-label="Close preview">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
     </button>
-    <div id="previewContent"></div>
+    <div id="previewContent" class="preview-content"></div>
   </div>
 </div>
 
 <input id="fileInput" type="file" multiple class="hidden">
 
-<div id="avatarMenu" class="hidden" style="position:fixed;z-index:100;background:var(--color-surface-card);border:1px solid var(--color-hairline);border-radius:8px;padding:4px 0;min-width:180px;box-shadow:0 4px 12px rgba(0,0,0,.12)">
-  <div style="padding:8px 14px;font-size:12px;color:var(--color-muted);border-bottom:1px solid var(--color-hairline)" id="avatarEmail"></div>
-  <div class="dot-item danger" id="logoutBtn">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+<div id="avatarMenu" class="hidden fixed z-[100] bg-surface-card border border-hairline rounded-xl py-1.5 min-w-[190px] shadow-[0_4px_12px_rgba(20,20,19,0.08)]">
+  <div id="avatarEmail" class="px-3.5 py-2 text-xs text-muted border-b border-hairline truncate"></div>
+  <div id="logoutBtn" class="dot-item danger">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+      <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+    </svg>
     Sign out
   </div>
 </div>
 
-<!-- ponytail: subscribe modal, no new page needed -->
-<div id="subscribeModal">
-  <div id="subscribeOverlay"></div>
-  <div id="subscribeCard">
-    <h2>Upgrade to Premium</h2>
-    <p class="p">Send <strong>99 BDT</strong> to bKash <strong class="copyable" onclick="copyBkash()">01605091313</strong> (click to copy), then enter the TX ID below. Admin will verify within 24 hours.</p>
-    <label>bKash TX ID</label>
-    <input id="subTxId" type="text" placeholder="Transaction ID from bKash app">
-    <div style="display:flex;gap:8px;margin-top:8px">
-      <button id="subCancelBtn" style="flex:1;padding:10px;border:1px solid var(--color-hairline);border-radius:8px;background:transparent;color:var(--color-body);cursor:pointer;font-size:14px">Cancel</button>
-      <button id="subSubmitBtn" style="flex:1;padding:10px;border:none;border-radius:8px;background:var(--color-primary);color:var(--color-on-primary);cursor:pointer;font-size:14px;font-weight:500">Submit</button>
+<div id="subscribeModal" class="hidden fixed inset-0 z-[2000] items-center justify-center p-4">
+  <div id="subscribeOverlay" class="absolute inset-0 bg-black/40"></div>
+  <div class="auth-card relative z-10 w-full max-w-[400px]">
+    <div class="h-1 bg-primary"></div>
+    <div class="p-6">
+      <h2 class="text-lg font-semibold text-ink mb-1">Upgrade to Premium</h2>
+      <p class="text-[13px] text-muted leading-relaxed mb-4">
+        Send <strong class="text-ink">99 BDT</strong> to bKash <button type="button" onclick="copyBkash()" class="font-mono font-semibold text-primary hover:underline cursor-pointer">01605091313</button> (click to copy), then enter the TX ID below. Admin will verify within 24 hours.
+      </p>
+      <label for="subTxId" class="block text-xs font-medium text-ink mb-1.5">bKash TX ID</label>
+      <input id="subTxId" type="text" placeholder="Transaction ID from bKash app" class="text-input mb-4">
+      <div class="flex gap-2">
+        <button id="subCancelBtn" type="button" class="btn-secondary flex-1">Cancel</button>
+        <button id="subSubmitBtn" type="button" class="btn-primary flex-1">Submit</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ponytail: styled modal replaces browser prompt() for create/rename/move -->
-<div id="promptModal">
-  <div id="promptOverlay"></div>
-  <div id="promptCard">
-    <div class="prompt-strip"></div>
-    <h2 id="promptTitle">New folder</h2>
-    <input id="promptInput" type="text" autocomplete="off">
-    <select id="promptSelect" class="hidden"></select>
-    <div class="prompt-btns">
-      <button id="promptCancelBtn" class="prompt-btn">Cancel</button>
-      <button id="promptOkBtn" class="prompt-btn primary">Create</button>
+<div id="promptModal" class="hidden fixed inset-0 z-[2100] items-center justify-center p-4">
+  <div id="promptOverlay" class="absolute inset-0 bg-black/40"></div>
+  <div class="auth-card relative z-10 w-full max-w-[380px]">
+    <div class="h-1 bg-primary"></div>
+    <div class="p-5">
+      <h2 id="promptTitle" class="text-base font-semibold text-ink mb-3">New folder</h2>
+      <input id="promptInput" type="text" autocomplete="off" class="text-input">
+      <select id="promptSelect" class="text-input hidden"></select>
+      <div class="flex gap-2 mt-4">
+        <button id="promptCancelBtn" type="button" class="btn-secondary flex-1">Cancel</button>
+        <button id="promptOkBtn" type="button" class="btn-primary flex-1">Create</button>
+      </div>
     </div>
   </div>
 </div>
@@ -461,6 +292,7 @@ const firebaseConfig = {
   apiKey: "AIzaSyC4LhzNvivwitunV6qJp3-Pb6UjyDXPoLU",
   authDomain: "vdrive-64deb.firebaseapp.com",
   projectId: "vdrive-64deb",
+  storageBucket: "vdrive-64deb.firebasestorage.app",
   messagingSenderId: "541773803308",
   appId: "1:541773803308:web:f2c49d374a13abb8920689",
 }
@@ -469,19 +301,34 @@ const auth = firebase.auth()
 const db = firebase.firestore()
 const B2_PROXY_URL = 'https://b2-proxy.muhaiminurrashid99.workers.dev'
 const $ = id => document.getElementById(id)
-function showProgress(text) { $('uploadStatus').textContent = text; $('uploadProgress').classList.remove('hidden'); $('uploadProgressFill').style.width = '0%' }
-function hideProgress() { $('uploadProgress').classList.add('hidden'); $('uploadProgressFill').style.width = '0%' }
 
-// ponytail: fetch admin UID from Worker, retry admin nav when config loads
+function showErrorBanner(msg) {
+  $('errorBannerText').textContent = msg
+  $('errorBanner').classList.remove('hidden')
+  $('errorBanner').classList.add('flex')
+}
+function hideErrorBanner() {
+  $('errorBanner').classList.add('hidden')
+  $('errorBanner').classList.remove('flex')
+}
+function showProgress(text) {
+  $('uploadStatus').textContent = text
+  $('uploadProgress').classList.remove('hidden')
+  $('uploadProgressFill').style.width = '0%'
+}
+function hideProgress() {
+  $('uploadProgress').classList.add('hidden')
+  $('uploadProgressFill').style.width = '0%'
+}
+
 function adminNavCheck(uid) {
-  if (window.ADMIN_UID && uid === window.ADMIN_UID) $('adminNav').style.display = 'flex'
+  if (window.ADMIN_UID && uid === window.ADMIN_UID) $('adminNav').classList.remove('hidden')
 }
 fetch(B2_PROXY_URL + '/api/config').then(r => r.json()).then(c => {
   window.ADMIN_UID = c.adminUid || ''
   if (window.currentUser) adminNavCheck(window.currentUser.uid)
 }).catch(() => {})
 
-// ponytail: view mode persisted in localStorage
 window.viewMode = localStorage.getItem('vdriveView') || 'list'
 window.currentUser = null
 window.ADMIN_UID = ''
@@ -492,7 +339,6 @@ window.panelFiles = {}
 window.panelFolders = {}
 window.lastCode = null
 window.selectedIds = new Set()
-// ponytail: client-side page window, switch to Firestore limit+startAfter if >5000 user files
 const PAGE_SIZE = 50
 window.fileCursor = null
 window.hasMoreFiles = false
@@ -500,9 +346,13 @@ window.currentPageFiles = []
 window.currentSubFolders = []
 window.currentSub = null
 
-function showSubscribe() { $('subscribeModal').classList.add('show') }
-function hideSubscribe() { $('subscribeModal').classList.remove('show') }
-function copyBkash() { navigator.clipboard.writeText('01605091313'); $('subCancelBtn').textContent = 'Copied!'; setTimeout(() => $('subCancelBtn').textContent = 'Cancel', 2000) }
+function showSubscribe() { $('subscribeModal').classList.remove('hidden'); $('subscribeModal').classList.add('flex') }
+function hideSubscribe() { $('subscribeModal').classList.add('hidden'); $('subscribeModal').classList.remove('flex') }
+function copyBkash() {
+  navigator.clipboard.writeText('01605091313')
+  $('subCancelBtn').textContent = 'Copied!'
+  setTimeout(() => $('subCancelBtn').textContent = 'Cancel', 2000)
+}
 async function submitSubscription() {
   const txId = $('subTxId').value.trim()
   if (!txId) return
@@ -512,28 +362,25 @@ async function submitSubscription() {
       userId: window.currentUser.uid, createdAt: firebase.firestore.Timestamp.now()
     })
     hideSubscribe(); loadStorageBar()
-  } catch(e) { alert(userErrorMessage(e)) }
+  } catch(e) { showErrorBanner(userErrorMessage(e)) }
 }
 
-// --- Auth ---
 auth.onAuthStateChanged(user => {
   if (!user) { window.location.href = '/login.html'; return }
   window.currentUser = user
   $('avatarBtn').textContent = (user.email?.[0] || '?').toUpperCase()
   $('avatarEmail').textContent = user.email
-  // ponytail: admin nav shown if UID matches Worker config
   adminNavCheck(user.uid)
+  toggleView(window.viewMode, true)
   renderBreadcrumb(); loadFolders().then(() => { loadContents(); loadStorageBar() })
 })
 
-// ponytail: native drag-drop, drop anywhere
 document.addEventListener('dragover', e => e.preventDefault())
 document.addEventListener('drop', e => {
   e.preventDefault()
   if (e.dataTransfer?.files?.length) handleUpload(e.dataTransfer.files)
 })
 
-// --- Event wiring ---
 $('uploadNav').onclick = () => $('fileInput').click()
 $('createFolderNav').onclick = createFolder
 $('fileInput').onchange = function() { if (this.files?.length) handleUpload(this.files) }
@@ -561,7 +408,6 @@ $('copyLinkBtn').onclick = function() {
   setTimeout(() => this.textContent = 'Copy link', 2000)
 }
 
-// ponytail: client-side search, file names only
 $('searchInput').oninput = function() {
   const q = this.value.toLowerCase().trim()
   document.querySelectorAll('.file-row, .grid-card').forEach(el => {
@@ -570,28 +416,24 @@ $('searchInput').oninput = function() {
   })
 }
 
-// ponytail: click outside closes dropdowns
 document.addEventListener('click', e => {
   if (!e.target.closest('#dotMenu')) $('dotMenu').classList.add('hidden')
   if (!e.target.closest('#avatarMenu') && !e.target.closest('#avatarBtn')) $('avatarMenu').classList.add('hidden')
 })
 
-// --- View toggle ---
-function toggleView(v) {
+function toggleView(v, skipRender) {
   window.viewMode = v
   localStorage.setItem('vdriveView', v)
-  clearSelection()
-  $('viewListBtn').classList.toggle('active', v === 'list')
-  $('viewGridBtn').classList.toggle('active', v === 'grid')
-  renderCurrentView()
+  if (!skipRender) clearSelection()
+  $('viewListBtn').className = v === 'list' ? 'p-1.5 text-primary bg-surface-soft cursor-pointer' : 'p-1.5 text-muted hover:text-ink cursor-pointer'
+  $('viewGridBtn').className = v === 'grid' ? 'p-1.5 text-primary bg-surface-soft cursor-pointer' : 'p-1.5 text-muted hover:text-ink cursor-pointer'
+  if (!skipRender) renderCurrentView()
 }
 
-// --- Sidebar ---
 function toggleSidebar() {
   $('sidebar').classList.toggle('open')
-  $('sidebarOverlay').classList.toggle('show')
+  $('sidebarOverlay').classList.toggle('hidden')
 }
-// ponytail: resize handle, persist width
 (function(){
   const s = $('sidebar'), h = $('resizeHandle')
   let startX, startW
@@ -607,23 +449,7 @@ function toggleAvatarMenu() {
   el.classList.toggle('hidden')
   const r = $('avatarBtn').getBoundingClientRect()
   el.style.right = (window.innerWidth - r.right) + 'px'
-  el.style.top = (r.bottom + 4) + 'px'
-}
-
-// --- Dark mode ---
-// ponytail: class toggle + localStorage
-function toggleDark() {
-  document.documentElement.classList.toggle('dark')
-  localStorage.setItem('vdriveDark', document.documentElement.classList.contains('dark') ? '1' : '')
-}
-if (localStorage.getItem('vdriveDark')) document.documentElement.classList.add('dark')
-
-// --- Helpers ---
-function formatBytes(bytes) {
-  if (!bytes) return '0 B'
-  if (bytes < 1024) return bytes + ' B'
-  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB'
-  return (bytes / 1048576).toFixed(1) + ' MB'
+  el.style.top = (r.bottom + 6) + 'px'
 }
 
 function getFileType(name) {
@@ -631,32 +457,6 @@ function getFileType(name) {
   return map[name.split('.').pop().toLowerCase()] || 'FILE'
 }
 
-function fileTypeLabel(name) {
-  const ext = name.split('.').pop().toLowerCase()
-  const map = {
-    pdf:'PDF', pptx:'PPT', ppt:'PPT', docx:'DOC', doc:'DOC',
-    mp4:'VIDEO', mp3:'AUDIO', xlsx:'XLS', zip:'ZIP',
-    jpg:'IMG', jpeg:'IMG', png:'IMG', gif:'IMG', webp:'IMG', svg:'IMG'
-  }
-  return map[ext] || 'FILE'
-}
-
-function fileIconData(name) {
-  const ext = name.split('.').pop().toLowerCase()
-  const map = {
-    pdf: { bg:'#C27A5C', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 12h8M8 16h5"/></svg>' },
-    ppt: { bg:'#D4A373', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 12h8M8 16h5"/></svg>' },
-    pptx: { bg:'#D4A373', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 12h8M8 16h5"/></svg>' },
-    doc: { bg:'#7EB89E', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 12h8M8 16h5"/></svg>' },
-    docx: { bg:'#7EB89E', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 12h8M8 16h5"/></svg>' },
-    mp4: { bg:'#9B7FC8', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>' },
-    xlsx: { bg:'#D4A373', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 12h8M8 16h5"/></svg>' },
-    zip: { bg:'#6c6a64', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>' }
-  }
-  return map[ext] || { bg:'#8e8b82', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>' }
-}
-
-// --- Folder ops ---
 async function loadFolders() {
   if (!window.currentUser) return
   const snap = await db.collection('folders').where('userId', '==', window.currentUser.uid).get()
@@ -671,7 +471,6 @@ async function loadFolders() {
   })
 }
 
-// ponytail: loads ALL file sizes for storage bar, accept extra read
 async function loadStorageBar() {
   if (!window.currentUser) return
   try {
@@ -689,7 +488,9 @@ async function loadStorageBar() {
     $('sidebarStorageText').textContent = formatBytes(totalBytes) + ' / ' + (isPremium ? '10 GB' : '1 GB')
     const badge = $('planBadge')
     badge.textContent = isPremium ? 'Premium' : 'Free'
-    badge.className = isPremium ? 'premium' : ''
+    badge.className = isPremium
+      ? 'px-2 py-0.5 rounded bg-primary text-on-primary font-medium'
+      : 'px-2 py-0.5 rounded bg-surface-soft text-body font-medium'
     $('upgradeLink').style.display = isPremium ? 'none' : ''
   } catch(e) { console.warn('Storage bar:', e.message) }
 }
@@ -698,12 +499,12 @@ function renderBreadcrumb() {
   const parts = [{ id: null, name: 'My Files' }, ...window.folderPath]
   $('breadcrumb').innerHTML = parts.map((p, i) => {
     const last = i === parts.length - 1
-    return (i > 0 ? '<span class="sep">›</span>' : '') +
-      `<span class="seg${last ? ' active' : ''}" onclick="${last ? '' : `navigateToBreadcrumb(${i})`}">${escapeHtml(p.name)}</span>`
+    return (i > 0 ? '<span class="text-muted-soft select-none" aria-hidden="true">&rsaquo;</span>' : '') +
+      (last
+        ? `<span class="text-ink font-medium whitespace-nowrap">${escapeHtml(p.name)}</span>`
+        : `<button type="button" class="text-primary hover:underline whitespace-nowrap cursor-pointer" onclick="navigateToBreadcrumb(${i})">${escapeHtml(p.name)}</button>`)
   }).join('')
 }
-
-function escapeHtml(s) { return (s+'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]) }
 
 function navigateToFolder(id) {
   const folder = window.folderNames[id]
@@ -764,7 +565,6 @@ async function deleteFolderById(folderId) {
     })
     if (!res.ok) throw new Error('Delete failed')
   }
-  // ponytail: single batch, 500-write Firestore cap (folder with 500+ files unsupported)
   const batch = db.batch()
   folders.forEach(id => batch.delete(db.collection('folders').doc(id)))
   files.forEach(d => batch.delete(d.ref))
@@ -788,21 +588,20 @@ async function moveFileToFolder(fileId) {
   })
 }
 
-// --- Upload ---
 async function handleUpload(fileList) {
   if (!fileList?.length || !window.currentUser) return
+  hideErrorBanner()
   const isPremium = window.currentSub?.status === 'active' && (window.currentSub?.expiresAt?.toMillis() || 0) > Date.now()
   const maxSize = isPremium ? 500*1024*1024 : 100*1024*1024
-  // ponytail: fetch one upload URL, reuse for all files (B2 allows reuse within auth session)
   let uploadUrl, authToken
   try {
     const r = await fetch(`${B2_PROXY_URL}/api/upload-url?userId=${window.currentUser.uid}&contentLength=${fileList[0].size}`)
     if (!r.ok) { const e = await r.json(); throw Error(e.error || 'Upload URL failed') }
     const d = await r.json(); uploadUrl = d.uploadUrl; authToken = d.authToken
-  } catch(e) { alert(userErrorMessage(e)); return }
+  } catch(e) { showErrorBanner(userErrorMessage(e)); return }
   for (let i = 0; i < fileList.length; i++) {
     const file = fileList[i]
-    if (file.size > maxSize) { alert('"' + file.name + '" too large (max ' + maxSize/(1024*1024) + ' MB)'); break }
+    if (file.size > maxSize) { showErrorBanner('"' + file.name + '" too large (max ' + maxSize/(1024*1024) + ' MB)'); break }
     showProgress('Uploading (' + (i+1) + '/' + fileList.length + ') ' + file.name + '...')
     try {
       const b2FileName = `${window.currentUser.uid}_${Date.now()}_${file.name}`
@@ -823,16 +622,16 @@ async function handleUpload(fileList) {
         b2FileId: b2Result.fileId, b2FileName, folderId: window.currentFolderId || null,
         createdAt: firebase.firestore.Timestamp.now(),
       })
-    } catch(e) { alert(userErrorMessage(e)); break }
+    } catch(e) { showErrorBanner(userErrorMessage(e)); break }
   }
   hideProgress()
   $('fileInput').value = ''
   loadContents(); loadStorageBar()
 }
 
-// --- Download / Open / Share ---
 async function downloadFile(f) {
   if (!f?.b2FileName) return
+  hideErrorBanner()
   showProgress('Downloading ' + f.name + '...')
   try {
     const blob = await new Promise((resolve, reject) => {
@@ -852,12 +651,13 @@ async function downloadFile(f) {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a'); a.href = url; a.download = f.name; a.click()
     URL.revokeObjectURL(url)
-  } catch(e) { alert(userErrorMessage(e)) }
+  } catch(e) { showErrorBanner(userErrorMessage(e)) }
   hideProgress()
 }
 
 async function deleteFile(f) {
   if (!f || !confirm('Delete "' + f.name + '"?')) return
+  hideErrorBanner()
   showProgress('Deleting ' + f.name + '...')
   try {
     if (f.b2FileId && f.b2FileName) {
@@ -870,7 +670,7 @@ async function deleteFile(f) {
     }
     await db.collection('files').doc(f.id).delete()
     closeInfoPanel(); loadContents(); loadStorageBar()
-  } catch(e) { alert(userErrorMessage(e)); loadContents(); loadStorageBar() }
+  } catch(e) { showErrorBanner(userErrorMessage(e)); loadContents(); loadStorageBar() }
   hideProgress()
 }
 
@@ -893,6 +693,7 @@ async function downloadSelected() {
   if (window.selectedIds.size === 0) return
   const files = [...window.selectedIds].map(id => window.panelFiles[id]).filter(Boolean)
   if (!files.length) return
+  hideErrorBanner()
   showProgress(`Downloading ${files.length} files as ZIP...`)
   try {
     const res = await fetch(B2_PROXY_URL + '/api/zip', {
@@ -909,7 +710,7 @@ async function downloadSelected() {
     const a = document.createElement('a'); a.href = url; a.download = 'files.zip'; a.click()
     URL.revokeObjectURL(url)
     clearSelection()
-  } catch(e) { alert(userErrorMessage(e)) }
+  } catch(e) { showErrorBanner(userErrorMessage(e)) }
   hideProgress()
 }
 
@@ -918,6 +719,7 @@ async function deleteSelected() {
   const ids = [...window.selectedIds]
   const count = ids.length
   if (!confirm(`Delete ${count} file${count > 1 ? 's' : ''}?`)) return
+  hideErrorBanner()
   showProgress(`Deleting ${count} files...`)
   for (const id of ids) {
     const f = window.panelFiles[id]
@@ -956,8 +758,8 @@ async function shareFile(fileId) {
     createdAt: firebase.firestore.Timestamp.now(),
   })
   $('codeValue').textContent = code
-  document.querySelector('#codeDisplay .s').textContent = 'Share this code. Expires in 1 hour.'
-  $('codeDisplay').classList.add('show')
+  $('codeSubtitle').textContent = 'Share this code. Expires in 1 hour.'
+  $('codeDisplay').classList.remove('hidden')
   window.lastCode = code
   closeInfoPanel()
 }
@@ -965,7 +767,6 @@ async function shareFile(fileId) {
 async function shareFolder(folderId) {
   const user = window.currentUser
   if (!user) return
-  // ponytail: reuse active unexpired code for this folder
   const existing = await db.collection('accessCodes').where('folderId', '==', folderId).get()
   const active = existing.docs.find(d => {
     const data = d.data()
@@ -975,8 +776,8 @@ async function shareFolder(folderId) {
   })
   if (active) {
     $('codeValue').textContent = active.data().code
-    document.querySelector('#codeDisplay .s').textContent = 'Share this code. Expires in 1 hour.'
-    $('codeDisplay').classList.add('show')
+    $('codeSubtitle').textContent = 'Share this code. Expires in 1 hour.'
+    $('codeDisplay').classList.remove('hidden')
     window.lastCode = active.data().code
     closeInfoPanel()
     return
@@ -989,8 +790,8 @@ async function shareFolder(folderId) {
     createdAt: firebase.firestore.Timestamp.now(),
   })
   $('codeValue').textContent = code
-  document.querySelector('#codeDisplay .s').textContent = 'Share this code. Expires in 1 hour.'
-  $('codeDisplay').classList.add('show')
+  $('codeSubtitle').textContent = 'Share this code. Expires in 1 hour.'
+  $('codeDisplay').classList.remove('hidden')
   window.lastCode = code
   closeInfoPanel()
 }
@@ -1004,19 +805,6 @@ function copyCode() {
 
 function handleLogout() { auth.signOut(); window.location.href = '/' }
 
-// ponytail: maps general errors to user-friendly messages
-function userErrorMessage(e) {
-  const m = (e.message || '').toLowerCase()
-  if (m.includes('permission')) return 'Permission denied'
-  if (m.includes('unavailable') || m.includes('unauthenticated')) return 'Service unavailable. Try again.'
-  if (m.includes('network') || m.includes('fetch') || m.includes('failed to fetch')) return 'Network error. Check your connection.'
-  if (m.includes('too large')) return e.message || 'File too large'
-  if (m.includes('delete failed')) return 'Delete failed'
-  return 'Something went wrong'
-}
-
-// --- 3-dot menu ---
-// ponytail: uses data-id + data-type attributes, no string escaping
 const dotIcons = {
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
@@ -1024,6 +812,7 @@ const dotIcons = {
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
   delete: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>'
 }
+
 function handleDotClick(e) {
   e.stopPropagation()
   const btn = e.currentTarget
@@ -1048,8 +837,8 @@ function handleDotClick(e) {
   ).join('')
   menu.classList.remove('hidden')
   const r = btn.getBoundingClientRect()
-  menu.style.left = Math.min(r.left, window.innerWidth - 180) + 'px'
-  menu.style.top = r.bottom + 'px'
+  menu.style.left = Math.min(r.left, window.innerWidth - 190) + 'px'
+  menu.style.top = (r.bottom + 4) + 'px'
 }
 
 async function deleteFolderConfirm(id) {
@@ -1069,8 +858,6 @@ function renameFile(id) {
   })
 }
 
-// --- Prompt modal ---
-// ponytail: one generic modal for text input (create/rename) + select (move)
 let promptCallback = null
 function openPrompt(title, optsOrValue, onOk) {
   promptCallback = onOk
@@ -1085,10 +872,11 @@ function openPrompt(title, optsOrValue, onOk) {
     input.value = optsOrValue || ''
     $('promptOkBtn').textContent = title.startsWith('Rename') ? 'Save' : 'Create'
   }
-  $('promptModal').classList.add('show')
+  $('promptModal').classList.remove('hidden')
+  $('promptModal').classList.add('flex')
   setTimeout(() => (input.classList.contains('hidden') ? select : input).focus(), 50)
 }
-function closePrompt() { $('promptModal').classList.remove('show'); promptCallback = null }
+function closePrompt() { $('promptModal').classList.add('hidden'); $('promptModal').classList.remove('flex'); promptCallback = null }
 function submitPrompt() {
   const input = $('promptInput'), select = $('promptSelect')
   const v = select.classList.contains('hidden') ? input.value.trim() : select.value
@@ -1096,124 +884,63 @@ function submitPrompt() {
   const cb = promptCallback; closePrompt(); cb(v)
 }
 
-// --- Info panel ---
 function showInfoPanel(type, id) {
   const f = type === 'folder' ? window.panelFolders[id] : window.panelFiles[id]
   if (!f) return
   const isFolder = type === 'folder'
-  const icon = isFolder
-    ? { bg: 'transparent', label: 'FOLDER', labelColor: 'var(--color-primary)' }
-    : { bg: fileIconData(f.name).bg, label: fileTypeLabel(f.name), labelColor: fileIconData(f.name).bg }
-  $('panelIconWrap').style.background = isFolder ? 'color-mix(in srgb, var(--color-primary) 10%, transparent)' : icon.bg + '14'
-  $('panelIconWrap').innerHTML = `<span style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:${icon.labelColor}">${icon.label}</span>`
+  const color = isFolder ? 'var(--color-primary)' : fileTypeColor(f.name)
+  const label = isFolder ? 'FOLDER' : fileTypeLabel(f.name)
+  $('panelIconWrap').style.background = isFolder ? 'color-mix(in srgb, var(--color-primary) 10%, transparent)' : color + '18'
+  $('panelIconWrap').innerHTML = `<span class="text-xs font-semibold uppercase tracking-wider" style="color:${color}">${label}</span>`
   $('panelName').textContent = f.name
 
   let meta = ''
-  if (f.size != null) meta += `<div class="panel-row"><span class="l">Size</span><span class="v">${formatBytes(f.size)}</span></div>`
-  if (f.type) meta += `<div class="panel-row"><span class="l">Type</span><span class="v">${getFileType(f.name)}</span></div>`
+  if (f.size != null) meta += `<div class="flex justify-between py-2.5 text-[13px]"><span class="text-muted">Size</span><span class="font-medium text-ink">${formatBytes(f.size)}</span></div>`
+  if (f.type) meta += `<div class="flex justify-between py-2.5 text-[13px]"><span class="text-muted">Type</span><span class="font-medium text-ink">${getFileType(f.name)}</span></div>`
   if (f.createdAt) {
     const d = f.createdAt.toDate ? f.createdAt.toDate() : new Date(f.createdAt)
-    if (!isNaN(d)) meta += `<div class="panel-row"><span class="l">Uploaded</span><span class="v">${d.toLocaleDateString()}</span></div>`
+    if (!isNaN(d)) meta += `<div class="flex justify-between py-2.5 text-[13px]"><span class="text-muted">Uploaded</span><span class="font-medium text-ink">${d.toLocaleDateString()}</span></div>`
   }
   const fn = f.folderId ? (window.folderNames[f.folderId] || 'Unknown') : 'My Files'
-  meta += `<div class="panel-row"><span class="l">Location</span><span class="v">${escapeHtml(fn)}</span></div>`
+  meta += `<div class="flex justify-between py-2.5 text-[13px]"><span class="text-muted">Location</span><span class="font-medium text-ink truncate max-w-[60%]">${escapeHtml(fn)}</span></div>`
   $('panelMeta').innerHTML = meta
 
   let actions = ''
   if (!isFolder) {
-    actions += `<button onclick="downloadFile(panelFiles['${f.id}']);closeInfoPanel()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download
+    actions += `<button type="button" class="btn-secondary w-full justify-start" onclick="downloadFile(panelFiles['${f.id}']);closeInfoPanel()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download
     </button>`
-    actions += `<button onclick="renameFile('${f.id}');closeInfoPanel()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Rename
+    actions += `<button type="button" class="btn-secondary w-full justify-start" onclick="renameFile('${f.id}');closeInfoPanel()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Rename
     </button>`
-    actions += `<button onclick="shareFile('${f.id}')">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Share
+    actions += `<button type="button" class="btn-secondary w-full justify-start" onclick="shareFile('${f.id}')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Share
     </button>`
-    actions += `<button class="danger" onclick="deleteFile(panelFiles['${f.id}'])">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg> Delete
+    actions += `<button type="button" class="btn-secondary w-full justify-start text-error border-error/40 hover:bg-error/5" onclick="deleteFile(panelFiles['${f.id}'])">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg> Delete
     </button>`
   } else {
-    actions += `<button onclick="shareFolder('${f.id}')">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Share
+    actions += `<button type="button" class="btn-secondary w-full justify-start" onclick="shareFolder('${f.id}')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Share
     </button>`
-    actions += `<button onclick="renameFolder('${f.id}');closeInfoPanel()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Rename
+    actions += `<button type="button" class="btn-secondary w-full justify-start" onclick="renameFolder('${f.id}');closeInfoPanel()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Rename
     </button>`
   }
   $('panelActions').innerHTML = actions
-  $('panelOverlay').classList.add('show')
+  $('panelOverlay').classList.remove('hidden')
   $('infoPanel').classList.add('open')
 }
 
 function closeInfoPanel() {
-  $('panelOverlay').classList.remove('show')
+  $('panelOverlay').classList.add('hidden')
   $('infoPanel').classList.remove('open')
 }
 
-// --- Preview ---
-// ponytail: fetches via proxy, shows inline by type
-const previewTypes = {
-  jpg:1,jpeg:1,png:1,gif:1,webp:1,svg:1,bmp:1,
-  mp4:1,webm:1,mov:1,avi:1,mkv:1,
-  mp3:1,wav:1,ogg:1,m4a:1,
-  pdf:1,
-  txt:1,md:1,json:1,xml:1,csv:1,log:1,
-  js:1,ts:1,py:1,java:1,kt:1,cpp:1,c:1,h:1,rs:1,go:1,rb:1,php:1,swift:1,yaml:1,yml:1,toml:1,ini:1,cfg:1,sql:1,sh:1,bat:1,ps1:1,html:1,css:1,scss:1,less:1
-}
-async function previewFile(f) {
-  if (!f?.b2FileName) return
-  const ext = f.name.split('.').pop().toLowerCase()
-  if (!previewTypes[ext]) { showInfoPanel('file', f.id); return }
-
-  const c = $('previewContent')
-  c.innerHTML = '<div style="padding:48px;color:var(--color-muted)">Loading...</div>'
-  $('previewOverlay').classList.add('show')
-
-  try {
-    const res = await fetch(`${B2_PROXY_URL}/api/download`, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ fileName: f.b2FileName, userId: window.currentUser?.uid })
-    })
-    if (!res.ok) { const body = await res.json().catch(()=>{}); throw new Error(body?.error || 'Download failed') }
-
-    if (ext === 'pdf') {
-      const blob = await res.blob()
-      c.innerHTML = `<embed src="${URL.createObjectURL(blob)}" type="application/pdf">`
-      return
-    }
-
-    if (['mp4','webm','mov','avi','mkv'].includes(ext)) {
-      const blob = await res.blob()
-      c.innerHTML = `<video src="${URL.createObjectURL(blob)}" controls autoplay></video>`
-      return
-    }
-
-    if (['mp3','wav','ogg','m4a'].includes(ext)) {
-      const blob = await res.blob()
-      c.innerHTML = `<audio src="${URL.createObjectURL(blob)}" controls autoplay></audio>`
-      return
-    }
-
-    if (['jpg','jpeg','png','gif','webp','svg','bmp'].includes(ext)) {
-      const blob = await res.blob()
-      c.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="${escapeHtml(f.name)}">`
-      return
-    }
-
-    const text = await res.text()
-    c.innerHTML = `<pre>${escapeHtml(text)}</pre>`
-  } catch(e) {
-    c.innerHTML = '<div id="previewFallback">Preview unavailable</div>'
-  }
-}
-function closePreview() {
-  $('previewOverlay').classList.remove('show')
-  $('previewContent').innerHTML = ''
+function previewFile(f) {
+  openFilePreview(f, B2_PROXY_URL, window.currentUser?.uid, () => showInfoPanel('file', f.id))
 }
 
-// --- Main render ---
-// ponytail: paginated file load per folder, folders loaded all at once
 async function loadContents(isLoadMore = false) {
   const user = window.currentUser
   if (!user) return
@@ -1223,6 +950,10 @@ async function loadContents(isLoadMore = false) {
     window.currentPageFiles = []
     $('searchInput').value = ''
     clearSelection()
+    $('loadingState').classList.remove('hidden')
+    $('fileList').classList.add('hidden')
+    $('grid').classList.add('hidden')
+    $('emptyState').classList.add('hidden')
   }
 
   const fid = window.currentFolderId
@@ -1240,19 +971,17 @@ async function loadContents(isLoadMore = false) {
     window.currentPageFiles = isLoadMore ? [...window.currentPageFiles, ...newFiles] : newFiles
     newFiles.forEach(f => { window.panelFiles[f.id] = f })
   } catch(e) {
-    // ponytail: if composite index missing, show link to create it
+    $('loadingState').classList.add('hidden')
     if (e.message && e.message.includes('index')) {
       const link = e.message.match(/https:\/\/console\.firebase[^\s]+/)?.[0]
-      $('uploadStatus').textContent = link ? 'Need index: ' + link : 'Query requires composite index - create in Firestore console'
-      $('uploadProgress').classList.remove('hidden')
-      setTimeout(() => hideProgress(), 8000)
+      showErrorBanner(link ? 'Need index: ' + link : 'Query requires composite index - create in Firestore console')
     } else {
-      alert(userErrorMessage(e))
+      showErrorBanner(userErrorMessage(e))
     }
     return
   }
 
-  // sub-folders from cache (no extra query)
+  $('loadingState').classList.add('hidden')
   window.currentSubFolders = (window.allFolders || [])
     .filter(f => f.parentId === fid)
     .map(f => ({ id: f.id, name: f.name }))
@@ -1278,7 +1007,7 @@ function renderCurrentView() {
       ? '<path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/>'
       : '<path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>'
     $('emptyTitle').textContent = inSub ? 'This folder is empty' : 'No files yet'
-    $('emptySub').innerHTML = inSub
+    $('emptySub').textContent = inSub
       ? 'Use the sidebar to add files here.'
       : 'Upload a file or create a folder using the sidebar.'
     return
@@ -1294,86 +1023,84 @@ function renderCurrentView() {
   }
 }
 
-// ponytail: list view, file type badge + single-line layout
+const dotSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>'
+
 function renderList(container, folders, files) {
   folders.forEach(f => {
     const row = document.createElement('div')
-    row.className = 'file-row isFolder'
+    row.className = 'file-row cursor-pointer'
     row.onclick = () => navigateToFolder(f.id)
     row.innerHTML =
-      `<div class="file-icon-circle"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg></div>
-      <span class="file-name">${escapeHtml(f.name)}</span>
-      <span class="file-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></span>
-      <button class="file-menu" data-id="${f.id}" data-type="folder"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>`
+      `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-primary shrink-0" aria-hidden="true"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      <span class="file-name text-sm font-medium text-ink flex-1 min-w-0 truncate">${escapeHtml(f.name)}</span>
+      <button type="button" class="file-menu btn-icon shrink-0" data-id="${f.id}" data-type="folder" aria-label="Folder actions">${dotSvg}</button>`
     row.querySelector('.file-menu').onclick = handleDotClick
     container.appendChild(row)
   })
   files.forEach(f => {
-    const color = fileIconData(f.name).bg
+    const color = fileTypeColor(f.name)
     const row = document.createElement('div')
     row.className = 'file-row' + (window.selectedIds.has(f.id) ? ' selected' : '')
     row.dataset.id = f.id
     row.ondblclick = () => previewFile(f)
     row.onclick = (e) => { if (e.ctrlKey || e.metaKey) toggleSelection(panelFiles[f.id]) }
     row.innerHTML =
-      `<span class="file-type-badge" style="color:${color};background:${color}14">${fileTypeLabel(f.name)}</span>
-      <span class="file-name">${escapeHtml(f.name)}</span>
-      <span class="file-size">${formatBytes(f.size)}</span>
-      <button class="file-menu" data-id="${f.id}" data-type="file"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>`
+      `<span class="file-type-badge" style="color:${color};background:${color}18">${fileTypeLabel(f.name)}</span>
+      <span class="file-name text-sm font-medium text-ink flex-1 min-w-0 truncate">${escapeHtml(f.name)}</span>
+      <span class="text-xs text-muted shrink-0 hidden sm:inline">${formatBytes(f.size)}</span>
+      <button type="button" class="file-menu btn-icon shrink-0" data-id="${f.id}" data-type="file" aria-label="File actions">${dotSvg}</button>`
     row.querySelector('.file-menu').onclick = handleDotClick
     container.appendChild(row)
   })
   if (window.hasMoreFiles) {
-    const row = document.createElement('div')
-    row.className = 'file-row'
-    row.style.justifyContent = 'center'
-    row.innerHTML = `<span style="cursor:pointer;color:var(--color-primary);font-size:13px;font-weight:500">Show more</span>`
-    row.onclick = () => loadContents(true)
-    container.appendChild(row)
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'btn-secondary w-full mt-2'
+    btn.textContent = 'Show more'
+    btn.onclick = () => loadContents(true)
+    container.appendChild(btn)
   }
 }
 
-// ponytail: grid view, badge labels instead of icon circles
 function renderGrid(container, folders, files) {
   folders.forEach(f => {
     const card = document.createElement('div')
-    card.className = 'grid-card'
-    card.style.setProperty('--accent-color', 'var(--color-primary)')
+    card.className = 'grid-card bg-surface-card border border-hairline rounded-xl p-4 cursor-pointer relative hover:shadow-[0_1px_4px_rgba(20,20,19,0.06)] transition-shadow'
     card.onclick = () => navigateToFolder(f.id)
     card.innerHTML =
-      `<div class="grid-card-badge" style="color:var(--color-primary);background:color-mix(in srgb, var(--color-primary) 10%, transparent)">FOLDER</div>
-      <div class="grid-card-name">${escapeHtml(f.name)}</div>
-      <div class="grid-card-size"></div>
-      <button class="grid-card-menu" data-id="${f.id}" data-type="folder"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>`
+      `<div class="flex items-center justify-between mb-3">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="text-primary" aria-hidden="true"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+        <button type="button" class="grid-card-menu btn-icon w-7 h-7" data-id="${f.id}" data-type="folder" aria-label="Folder actions">${dotSvg}</button>
+      </div>
+      <div class="grid-card-name text-sm font-medium text-ink truncate">${escapeHtml(f.name)}</div>
+      <div class="text-xs text-muted mt-0.5">Folder</div>`
     card.querySelector('.grid-card-menu').onclick = handleDotClick
     container.appendChild(card)
   })
   files.forEach(f => {
-    const color = fileIconData(f.name).bg
+    const color = fileTypeColor(f.name)
     const card = document.createElement('div')
-    card.className = 'grid-card' + (window.selectedIds.has(f.id) ? ' selected' : '')
+    card.className = 'grid-card bg-surface-card border border-hairline rounded-xl p-4 cursor-pointer relative hover:shadow-[0_1px_4px_rgba(20,20,19,0.06)] transition-shadow' + (window.selectedIds.has(f.id) ? ' selected' : '')
     card.dataset.id = f.id
-    card.style.setProperty('--accent-color', color)
     card.onclick = (e) => { if (e.ctrlKey || e.metaKey) toggleSelection(panelFiles[f.id]); else showInfoPanel('file', f.id) }
     card.ondblclick = () => previewFile(f)
     card.innerHTML =
-      `<div class="grid-card-badge" style="color:${color};background:${color}14">${fileTypeLabel(f.name)}</div>
-      <div class="grid-card-name">${escapeHtml(f.name)}</div>
-      <div class="grid-card-size">${formatBytes(f.size)}</div>
-      <button class="grid-card-menu" data-id="${f.id}" data-type="file"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>`
+      `<div class="flex items-center justify-between mb-3">
+        <span class="file-type-badge" style="color:${color};background:${color}18">${fileTypeLabel(f.name)}</span>
+        <button type="button" class="grid-card-menu btn-icon w-7 h-7" data-id="${f.id}" data-type="file" aria-label="File actions">${dotSvg}</button>
+      </div>
+      <div class="grid-card-name text-sm font-medium text-ink truncate">${escapeHtml(f.name)}</div>
+      <div class="text-xs text-muted mt-0.5">${formatBytes(f.size)}</div>`
     card.querySelector('.grid-card-menu').onclick = handleDotClick
     container.appendChild(card)
   })
   if (window.hasMoreFiles) {
-    const card = document.createElement('div')
-    card.className = 'grid-card'
-    card.style.display = 'flex'
-    card.style.alignItems = 'center'
-    card.style.justifyContent = 'center'
-    card.style.cursor = 'pointer'
-    card.innerHTML = `<span style="color:var(--color-primary);font-size:13px;font-weight:500">Show more</span>`
-    card.onclick = () => loadContents(true)
-    container.appendChild(card)
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'btn-secondary h-full min-h-[104px]'
+    btn.textContent = 'Show more'
+    btn.onclick = () => loadContents(true)
+    container.appendChild(btn)
   }
 }
 </script>

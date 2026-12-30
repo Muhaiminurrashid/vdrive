@@ -8,68 +8,52 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="manifest" href="/site.webmanifest">
-<style>
-body { font-family:Inter,sans-serif; margin:0; background:var(--color-canvas); color:var(--color-ink); }
-nav { display:flex; align-items:center; justify-content:space-between; height:56px; padding:0 24px; background:var(--color-surface-card); border-bottom:1px solid var(--color-hairline); }
-main { max-width:960px; margin:0 auto; padding:32px 24px; }
-h1 { font-size:22px; font-weight:600; margin:0; }
-h1 small { font-size:14px; font-weight:400; color:var(--color-muted); margin-left:12px; }
-.filters { display:flex; gap:8px; margin:20px 0; }
-.filters button { padding:6px 16px; border:1px solid var(--color-hairline); border-radius:20px; background:var(--color-surface-card); color:var(--color-body); font-size:13px; font-weight:500; cursor:pointer; }
-.filters button:hover { border-color:var(--color-primary); color:var(--color-primary); }
-.filters button.active { background:var(--color-primary); border-color:var(--color-primary); color:var(--color-on-primary); }
-.card { background:var(--color-surface-card); border:1px solid var(--color-hairline); border-radius:10px; margin-bottom:6px; padding:14px 20px; display:flex; align-items:center; gap:16px; }
-.card:hover { border-color:var(--color-primary); }
-.card .info { flex:1; min-width:0; }
-.card .info .email { font-size:13px; font-weight:500; }
-.card .info .meta { font-size:12px; color:var(--color-muted); margin-top:2px; }
-.badge { padding:2px 10px; border-radius:10px; font-size:11px; font-weight:600; text-transform:capitalize; }
-.badge.pending { background:#fef3c7; color:#92400e; }
-.badge.active { background:#d1fae5; color:#065f46; }
-.badge.rejected { background:#fee2e2; color:#991b1b; }
-.actions { display:flex; gap:6px; flex-shrink:0; }
-.actions button { padding:5px 14px; border:none; border-radius:6px; font-size:12px; font-weight:500; cursor:pointer; }
-.btn-primary { background:var(--color-primary); color:var(--color-on-primary); }
-.btn-primary:hover { background:var(--color-primary-active); }
-.btn-soft { background:var(--color-surface-soft); color:var(--color-body); }
-.btn-soft:hover { background:var(--color-hairline); }
-.empty { text-align:center; padding:48px; color:var(--color-muted); font-size:14px; }
-</style>
+<script src="/js/shared.js?v=3"></script>
 </head>
-<body class="grid-dots">
+<body class="bg-canvas text-body antialiased min-h-screen flex flex-col">
 
-<nav>
-  <div style="display:flex;align-items:center;gap:12px">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block"><rect x="7" y="3" width="10" height="16" rx="2" fill="var(--color-primary)"/><rect x="9" y="19" width="6" height="3" rx="1" fill="var(--color-primary)"/></svg>
-    <span style="font-weight:600;color:var(--color-primary);font-size:15px">Admin Panel</span>
+<nav class="nav-top">
+  <div class="flex items-center gap-2.5">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-primary" aria-hidden="true">
+      <rect x="7" y="3" width="10" height="16" rx="2" fill="currentColor"/>
+      <rect x="9" y="19" width="6" height="3" rx="1" fill="currentColor"/>
+    </svg>
+    <span class="text-sm font-semibold text-primary tracking-tight">Admin Panel</span>
   </div>
-  <div style="display:flex;align-items:center;gap:16px">
-    <a href="/dashboard.html" style="font-size:13px;color:var(--color-muted);text-decoration:none">&larr; Dashboard</a>
-    <button onclick="handleLogout()" style="font-size:13px;color:var(--color-muted);background:none;border:none;cursor:pointer;padding:0">Sign out</button>
+  <div class="flex items-center gap-3">
+    <a href="/dashboard.html" class="btn-ghost">&larr; Dashboard</a>
+    <button type="button" onclick="handleLogout()" class="btn-ghost">Sign out</button>
   </div>
 </nav>
 
-<main>
-  <h1>Subscriptions <small id="subCount"></small></h1>
-
-  <div class="filters" id="filterBar">
-    <button class="active" data-filter="pending">Pending</button>
-    <button data-filter="active">Active</button>
-    <button data-filter="rejected">Rejected</button>
-    <button data-filter="all">All</button>
+<main class="flex-1 w-full max-w-[960px] mx-auto px-4 sm:px-6 py-8">
+  <div class="flex flex-wrap items-baseline gap-3 mb-5">
+    <h1 class="text-2xl font-medium tracking-[-0.3px] text-ink">Subscriptions</h1>
+    <span id="subCount" class="text-sm text-muted"></span>
   </div>
 
-  <div id="list"></div>
+  <div class="flex flex-wrap gap-2 mb-6" id="filterBar">
+    <button type="button" class="btn-primary h-9 px-4 text-[13px]" data-filter="pending">Pending</button>
+    <button type="button" class="btn-secondary h-9 px-4 text-[13px]" data-filter="active">Active</button>
+    <button type="button" class="btn-secondary h-9 px-4 text-[13px]" data-filter="rejected">Rejected</button>
+    <button type="button" class="btn-secondary h-9 px-4 text-[13px]" data-filter="all">All</button>
+  </div>
+
+  <div id="errorBox" class="error-banner mb-4 hidden" role="alert"></div>
+  <div id="list" class="space-y-2.5">
+    <div class="card text-center text-sm text-muted py-12">Loading subscriptions...</div>
+  </div>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyC4LhzNvivwitunV6qJp3-Pb6UjyDXPoLU",
@@ -82,20 +66,28 @@ firebase.initializeApp(firebaseConfig)
 const auth = firebase.auth()
 const db = firebase.firestore()
 const B2_PROXY_URL = 'https://b2-proxy.muhaiminurrashid99.workers.dev'
+const EMAILJS_SERVICE_ID = 'service_c9dv2a4'
+const EMAILJS_TEMPLATE_ID = 'template_6snup1o'
+emailjs.init({ publicKey: 'W-TX22vs4NaqZMHhU' })
 
 let ADMIN_UID = ''
 let allSubs = []
 let usersMap = {}
 let currentFilter = 'pending'
 
-// ponytail: fetch admin UID from Worker config instead of hardcoding
+function showError(msg) {
+  const el = document.getElementById('errorBox')
+  if (msg) { el.textContent = msg; el.classList.remove('hidden') }
+  else { el.classList.add('hidden') }
+}
+
 fetch(B2_PROXY_URL + '/api/config').then(r => r.json()).then(c => {
   ADMIN_UID = c.adminUid || ''
   auth.onAuthStateChanged(user => {
     if (!user || user.uid !== ADMIN_UID) { window.location.href = '/dashboard.html'; return }
-    Promise.all([loadSubs(), loadUsers()]).then(render)
+    Promise.all([loadSubs(), loadUsers()]).then(render).catch(e => showError(userErrorMessage(e)))
   })
-})
+}).catch(e => showError(userErrorMessage(e)))
 
 async function loadSubs() {
   const snap = await db.collection('subscriptions').orderBy('createdAt', 'desc').get()
@@ -107,62 +99,92 @@ async function loadUsers() {
   snap.docs.forEach(d => { usersMap[d.id] = d.data().email || d.id })
 }
 
+function badgeClass(status) {
+  if (status === 'active') return 'bg-success/15 text-[#166534]'
+  if (status === 'rejected') return 'bg-error/10 text-error'
+  return 'bg-warning/15 text-[#92400e]'
+}
+
 function render() {
   const filtered = currentFilter === 'all' ? allSubs : allSubs.filter(s => s.status === currentFilter)
   document.getElementById('subCount').textContent = `(${allSubs.length} total, ${filtered.length} shown)`
   const list = document.getElementById('list')
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty">No ' + currentFilter + ' subscriptions</div>'
+    list.innerHTML = `<div class="card-dashed text-sm text-muted">No ${escapeHtml(currentFilter)} subscriptions</div>`
     return
   }
   list.innerHTML = filtered.map(s => `
-    <div class="card">
-      <div class="info">
-        <div class="email">${escapeHtml(usersMap[s.userId] || s.userId)}</div>
-        <div class="meta">TX: ${escapeHtml(s.txId || '-')} &middot; BDT ${s.txAmount || '-'} &middot; ${s.createdAt?.toDate().toLocaleString() || '-'}</div>
+    <div class="bg-surface-card border border-hairline rounded-xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium text-ink truncate">${escapeHtml(usersMap[s.userId] || s.userId)}</div>
+        <div class="text-xs text-muted mt-0.5">TX: ${escapeHtml(s.txId || '-')} &middot; BDT ${escapeHtml(s.txAmount || '-')} &middot; ${s.createdAt?.toDate().toLocaleString() || '-'}</div>
       </div>
-      <span class="badge ${s.status}">${s.status}</span>
-      ${s.status === 'pending' ? `
-        <div class="actions">
-          <button class="btn-primary" onclick="approve('${s.id}')">Approve</button>
-          <button class="btn-soft" onclick="reject('${s.id}')">Reject</button>
-        </div>
-      ` : ''}
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="px-2.5 py-1 rounded-md text-xs font-medium capitalize ${badgeClass(s.status)}">${escapeHtml(s.status)}</span>
+        ${s.status === 'pending' ? `
+          <button type="button" class="btn-primary h-8 px-3.5 text-xs" onclick="approve('${s.id}', this)">Approve</button>
+          <button type="button" class="btn-secondary h-8 px-3.5 text-xs" onclick="reject('${s.id}', this)">Reject</button>
+        ` : ''}
+      </div>
     </div>
   `).join('')
 }
 
-async function approve(id) {
-  await db.collection('subscriptions').doc(id).update({
-    status: 'active',
-    expiresAt: firebase.firestore.Timestamp.fromDate(new Date(Date.now() + 30*24*60*60*1000))
-  })
-  // ponytail: update local state instead of re-fetching (avoids cache staleness)
-  const sub = allSubs.find(s => s.id === id)
-  if (sub) { sub.status = 'active'; sub.expiresAt = new firebase.firestore.Timestamp(Math.floor(Date.now()/1000)+30*24*60*60, 0) }
-  render()
+async function notifyUser(sub, status) {
+  try {
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_email: usersMap[sub.userId] || '',
+      user_name: usersMap[sub.userId] || sub.userId,
+      status,
+    })
+  } catch (e) { console.error('Email notification failed', e) }
 }
 
-async function reject(id) {
-  await db.collection('subscriptions').doc(id).update({ status: 'rejected' })
-  const sub = allSubs.find(s => s.id === id)
-  if (sub) sub.status = 'rejected'
-  render()
+async function approve(id, btn) {
+  showError('')
+  if (btn) { btn.disabled = true; btn.textContent = 'Approving...' }
+  try {
+    await db.collection('subscriptions').doc(id).update({
+      status: 'active',
+      expiresAt: firebase.firestore.Timestamp.fromDate(new Date(Date.now() + 30*24*60*60*1000))
+    })
+    const sub = allSubs.find(s => s.id === id)
+    if (sub) { sub.status = 'active'; sub.expiresAt = new firebase.firestore.Timestamp(Math.floor(Date.now()/1000)+30*24*60*60, 0) }
+    notifyUser(sub, 'approved')
+    render()
+  } catch (e) {
+    showError(userErrorMessage(e))
+    if (btn) { btn.disabled = false; btn.textContent = 'Approve' }
+  }
+}
+
+async function reject(id, btn) {
+  showError('')
+  if (btn) { btn.disabled = true; btn.textContent = 'Rejecting...' }
+  try {
+    await db.collection('subscriptions').doc(id).update({ status: 'rejected' })
+    const sub = allSubs.find(s => s.id === id)
+    if (sub) sub.status = 'rejected'
+    notifyUser(sub, 'rejected')
+    render()
+  } catch (e) {
+    showError(userErrorMessage(e))
+    if (btn) { btn.disabled = false; btn.textContent = 'Reject' }
+  }
 }
 
 function handleLogout() { auth.signOut(); window.location.href = '/login.html' }
 
-// Filter tabs
 document.getElementById('filterBar').addEventListener('click', e => {
   const btn = e.target.closest('[data-filter]')
   if (!btn) return
-  document.querySelectorAll('#filterBar [data-filter]').forEach(b => b.classList.remove('active'))
-  btn.classList.add('active')
+  document.querySelectorAll('#filterBar [data-filter]').forEach(b => {
+    b.className = 'btn-secondary h-9 px-4 text-[13px]'
+  })
+  btn.className = 'btn-primary h-9 px-4 text-[13px]'
   currentFilter = btn.dataset.filter
   render()
 })
-
-function escapeHtml(s) { if (typeof s !== 'string') return s; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
 </script>
 </body>
 </html>
